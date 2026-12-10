@@ -3,29 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DZIK Z LASU 🐗</title>
+    <title>DZIKZLASU.PL // DZIK</title>
     <style>
+        :root {
+            --bg-color: #030703;
+            --neon: #00ff41;
+            --dim-neon: #008f11;
+            --alert: #ff003c;
+        }
+
         body {
+            background-color: var(--bg-color);
+            color: var(--neon);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px 20px 60px 20px;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
+            box-sizing: border-box;
+            text-align: center;
+            overflow-x: hidden;
         }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.25),
+                rgba(0, 0, 0, 0.25) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hero-header {
+            margin-bottom: 30px;
+            z-index: 2;
+        }
+
+        .hero-header h1 {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            margin: 0;
+            text-shadow: 0 0 8px var(--neon);
+        }
+
+        .target-box {
+            position: relative;
+            display: inline-block;
+            border: 1px solid var(--neon);
+            padding: 8px;
+            background: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .target-box:hover {
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.6);
+            border-color: #fff;
+        }
+
+        .target-box::after {
+            content: "[ DZIKZLASU.PL // TARGET ]";
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            background: var(--bg-color);
+            padding: 0 6px;
+            font-size: 0.75rem;
+            color: var(--neon);
+        }
+
         img {
-            cursor: pointer;
-            max-width: 90%;
+            display: block;
+            cursor: crosshair;
+            max-width: 100%;
+            width: 380px;
+            filter: contrast(1.15) brightness(0.9);
+            transition: filter 0.2s;
+        }
+
+        img:hover {
+            filter: contrast(1.3) brightness(1.05);
+        }
+
+        .log-line {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            min-height: 1.2em;
+            z-index: 2;
+        }
+
+        .blink {
+            animation: blinker 1s steps(2, start) infinite;
+        }
+
+        @keyframes blinker {
+            to { visibility: hidden; }
+        }
+
+        footer {
+            position: fixed;
+            bottom: 15px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 5;
+        }
+
+        footer a {
+            font-size: 0.8rem;
+            color: var(--dim-neon);
+            letter-spacing: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            border: 1px solid var(--dim-neon);
+            padding: 4px 10px;
+            background: rgba(0, 255, 65, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        footer a:hover {
+            color: var(--neon);
+            border-color: var(--neon);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.4);
+        }
+
+        @media (max-width: 500px) {
+            .hero-header h1 { font-size: 1.1rem; }
+            img { width: 280px; }
         }
     </style>
 </head>
 <body>
 
-    <img id="img" src="/assets/dzik.jpg" alt="Dzik z lasu">
+    <header class="hero-header">
+        <h1 id="main-title">WCISNIJ DZIKA ABY POZNAC PRAWDE O SWIECIE</h1>
+    </header>
+
+    <div class="target-box">
+        <img id="img" src="/assets/dzik.jpg" alt="Dzik z lasu">
+    </div>
+
+    <div class="log-line" id="log">
+        > OCZEKIWANIE NA INTERAKCJĘ [KLIK / SPACJA]<span class="blink">_</span>
+    </div>
+
+    <footer>
+        <a href="https://pnutsec.tech" target="_blank" rel="noopener noreferrer">PNUTSEC.TECH</a>
+    </footer>
+
+    <audio id="bg-audio" src="/assets/void.mp3" loop preload="auto"></audio>
+    <audio id="chrum-audio" src="/assets/chrum.mp3" preload="auto"></audio>
 
     <script>
         const img = document.getElementById('img');
+        const log = document.getElementById('log');
+        const title = document.getElementById('main-title');
+        const bgAudio = document.getElementById('bg-audio');
+        const chrumAudio = document.getElementById('chrum-audio');
 
-        async function download() {
+        const finalTitle = title.textContent;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+        let iteration = 0;
+
+        const interval = setInterval(() => {
+            title.textContent = finalTitle
+                .split('')
+                .map((letter, index) => {
+                    if (letter === ' ') return ' ';
+                    if (index < iteration) return finalTitle[index];
+                    return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join('');
+
+            if (iteration >= finalTitle.length) clearInterval(interval);
+            iteration += 1 / 2;
+        }, 30);
+
+        function startVoidMusic() {
+            bgAudio.volume = 0.25;
+            bgAudio.play().catch(() => {});
+            document.removeEventListener('click', startVoidMusic);
+            document.removeEventListener('keydown', startVoidMusic);
+        }
+
+        bgAudio.volume = 0.25;
+        bgAudio.play().catch(() => {
+            document.addEventListener('click', startVoidMusic);
+            document.addEventListener('keydown', startVoidMusic);
+        });
+
+        async function triggerDzik() {
+            bgAudio.pause();
+            chrumAudio.volume = 1.0;
+            chrumAudio.currentTime = 0;
+            chrumAudio.play().catch(err => console.error(err));
+
+            log.style.color = '#ff003c';
+            log.innerHTML = '> INICJACJA ZRZUTU DANYCH (10x)...<span class="blink">_</span>';
+
             const response = await fetch(img.src);
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
@@ -37,14 +222,21 @@
                 a.click();
                 await new Promise(r => setTimeout(r, 150));
             }
+
+            log.style.color = '#00ff41';
+            log.innerHTML = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.<span class="blink">_</span>';
         }
 
-        img.addEventListener('click', download);
+        chrumAudio.addEventListener('ended', () => {
+            bgAudio.play().catch(() => {});
+        });
+
+        img.addEventListener('click', triggerDzik);
 
         document.addEventListener('keydown', (e) => {
             if (e.code === 'Space') {
                 e.preventDefault();
-                download();
+                triggerDzik();
             }
         });
     </script>
