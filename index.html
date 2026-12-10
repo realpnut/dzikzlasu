@@ -500,7 +500,7 @@ async function triggerDzik() {
         document.body.classList.add('panic-mode');
 
         log.style.color = '#ff003c';
-        log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH (10x)...';
+        log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH...';
 
         for (let k = 0; k < 12; k++) {
             setTimeout(spawnFlyingPopup, k * 180);
