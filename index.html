@@ -491,54 +491,57 @@
 
         animatePopups();
 
-        async function triggerDzik() {
-            startAudio();
+async function triggerDzik() {
+    startAudio();
 
-            if (!isTriggered) {
-                isTriggered = true;
+    if (!isTriggered) {
+        isTriggered = true;
 
-                document.body.classList.add('panic-mode');
+        document.body.classList.add('panic-mode');
 
-                log.style.color = '#ff003c';
-                log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH (10x)...';
+        log.style.color = '#ff003c';
+        log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH (10x)...';
 
-                for (let k = 0; k < 12; k++) {
-                    setTimeout(spawnFlyingPopup, k * 180);
-                }
+        for (let k = 0; k < 12; k++) {
+            setTimeout(spawnFlyingPopup, k * 180);
+        }
+    } else {
+        spawnFlyingPopup();
+        spawnFlyingPopup();
+    }
 
-                if (confirm('🐗 DZIK UCIEKŁ Z LASU!\n\nCzy chcesz wydrukować stronę?')) {
-                    window.print();
-                }
+    try {
+        const response = await fetch(img.src);
 
-                installApp();
-            } else {
-                spawnFlyingPopup();
-                spawnFlyingPopup();
-            }
+        if (!response.ok) throw new Error('Download failed');
 
-            try {
-                const response = await fetch(img.src);
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
 
-                if (!response.ok) throw new Error('Nie udało się pobrać zdjęcia.');
+        for (let i = 1; i <= 50; i++) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dzik_${i}.jpg`;
+            a.click();
 
-                const blob = await response.blob();
-                const url = URL.createObjectURL(blob);
+            await new Promise(resolve => setTimeout(resolve, 150));
+        }
 
-                for (let i = 1; i <= 25; i++) {
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `dzik_${i}.jpg`;
-                    a.click();
+        URL.revokeObjectURL(url);
+        log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
 
-                    await new Promise(resolve => setTimeout(resolve, 150));
-                }
+        if (isTriggered) {
+            await installApp();
 
-                URL.revokeObjectURL(url);
-                log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
-            } catch (error) {
-                log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
+            if (confirm('🐗 Czy chcesz wydrukować DZIKA Z LASU?')) {
+                window.print();
             }
         }
+    } catch (error) {
+        log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
+    }
+}
+
 
         img.addEventListener('click', triggerDzik);
 
