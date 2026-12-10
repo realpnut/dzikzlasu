@@ -391,7 +391,7 @@
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
 
-            for (let i = 1; i <= 10; i++) {
+            for (let i = 1; i <= 25; i++) {
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = `dzik_${i}.jpg`;
