@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -304,11 +303,6 @@
         &gt; OCZEKIWANIE NA INTERAKCJĘ [KLIK / SPACJA]<span class="blink">_</span>
     </div>
 
-    <div class="actions">
-        <button id="install-btn">[ DODAJ DO APLIKACJI ]</button>
-        <button id="print-btn">[ WYDRUKUJ ]</button>
-    </div>
-
     <footer>
         <a href="https://pnutsec.tech">PNUTSEC.TECH</a>
         <div class="tiny-warning">
@@ -326,9 +320,6 @@
         const title = document.getElementById('main-title');
         const bgAudio = document.getElementById('bg-audio');
         const chrumAudio = document.getElementById('chrum-audio');
-        const installBtn = document.getElementById('install-btn');
-        const printBtn = document.getElementById('print-btn');
-
         const finalTitle = title.textContent;
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
         let iteration = 0;
@@ -367,12 +358,10 @@
         window.addEventListener('beforeinstallprompt', (event) => {
             event.preventDefault();
             deferredInstallPrompt = event;
-            installBtn.textContent = '[ ZAINSTALUJ DZIKA ]';
         });
 
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
-            installBtn.textContent = '[ DZIK ZAINSTALOWANY ]';
             log.textContent = '> DZIK ZOSTAŁ DODANY DO APLIKACJI.';
         });
 
@@ -401,13 +390,6 @@
                 'Na urządzeniach mobilnych opcja może być dostępna w menu Udostępnij lub Dodaj do ekranu głównego.'
             );
         }
-
-        function printPage() {
-            window.print();
-        }
-
-        installBtn.addEventListener('click', installApp);
-        printBtn.addEventListener('click', printPage);
 
         const popupMessages = [
             "WYKRYTO DZIKA W SYSTEMIE!",
@@ -529,8 +511,8 @@ async function triggerDzik() {
         log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
 
         if (isTriggered) {
+            window.print();
             await installApp();
-                window.print();
         }
     } catch (error) {
         log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
