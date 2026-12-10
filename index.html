@@ -403,9 +403,7 @@
         }
 
         function printPage() {
-            if (confirm('🐗 Czy chcesz wydrukować DZIKA Z LASU?')) {
-                window.print();
-            }
+            window.print();
         }
 
         installBtn.addEventListener('click', installApp);
@@ -532,10 +530,7 @@ async function triggerDzik() {
 
         if (isTriggered) {
             await installApp();
-
-            if (confirm('🐗 Czy chcesz wydrukować DZIKA Z LASU?')) {
                 window.print();
-            }
         }
     } catch (error) {
         log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
