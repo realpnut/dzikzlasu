@@ -1,0 +1,21 @@
+
+{
+    "id": "/",
+    "name": "DZIK Z LASU",
+    "short_name": "DZIK",
+    "description": "DZIK Z LASU // PNUTSEC SYSTEMS",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#030703",
+    "theme_color": "#030703",
+    "icons": [
+        {
+            "src": "/assets/dzik.jpg",
+            "sizes": "any",
+            "type": "image/jpeg",
+            "purpose": "any"
+        }
+    ]
+}
