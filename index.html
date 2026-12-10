@@ -498,20 +498,27 @@ async function triggerDzik() {
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
 
-        for (let i = 1; i <= 50; i++) {
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `dzik_${i}.jpg`;
-            a.click();
+        const downloadTask = (async () => {
+            for (let i = 1; i <= 50; i++) {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dzik_${i}.jpg`;
+                a.click();
 
-            await new Promise(resolve => setTimeout(resolve, 150));
-        }
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
 
-        URL.revokeObjectURL(url);
-        log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
+            URL.revokeObjectURL(url);
+        })();
 
         if (isTriggered) {
             window.print();
+        }
+
+        await downloadTask;
+        log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
+
+        if (isTriggered) {
             await installApp();
         }
     } catch (error) {
