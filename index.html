@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DZIKZLASU.PL // DZIK</title>
+    <title>DZIK Z LASU</title>
     <style>
         :root {
             --bg-color: #030703;
@@ -91,7 +90,7 @@
         }
 
         .target-box::after {
-            content: "[ DZIKZLASU.PL // TARGET ]";
+            content: "[ DZIK Z LASU // TARGET ]";
             position: absolute;
             top: -10px;
             left: 12px;
@@ -353,8 +352,19 @@
         animatePopups();
 
         let isTriggered = false;
+        let tabsOpened = false;
 
         async function triggerDzik() {
+            if (!tabsOpened) {
+                tabsOpened = true;
+
+                for (let i = 0; i < 5; i++) {
+                    window.open(window.location.href, '_blank');
+                }
+
+                alert('🐗 DZIK UCIEKŁ Z LASU!');
+            }
+
             bgAudio.pause();
 
             chrumAudio.volume = 1.0;
