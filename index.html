@@ -1,9 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#030703">
+    <meta name="description" content="DZIK Z LASU">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/assets/dzik.jpg">
     <title>DZIK Z LASU</title>
+
     <style>
         :root {
             --bg-color: #030703;
@@ -12,20 +18,23 @@
             --alert: #ff003c;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: var(--bg-color);
             color: var(--neon);
             font-family: 'Courier New', Courier, monospace;
             margin: 0;
-            padding: 20px 20px 90px 20px;
+            padding: 20px 20px 110px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            box-sizing: border-box;
             text-align: center;
-            overflow: hidden;
+            overflow-x: hidden;
             transition: background-color 0.2s;
         }
 
@@ -165,6 +174,31 @@
             border: 1px solid #ff003c;
         }
 
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+            z-index: 2;
+        }
+
+        .actions button {
+            background: #000;
+            color: var(--neon);
+            border: 1px solid var(--dim-neon);
+            padding: 10px 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .actions button:hover {
+            border-color: var(--neon);
+            box-shadow: 0 0 12px var(--neon);
+        }
+
         footer {
             position: fixed;
             bottom: 10px;
@@ -205,12 +239,57 @@
         }
 
         @media (max-width: 500px) {
-            .hero-header h1 { font-size: 1.1rem; }
-            img { width: 280px; }
-            .flying-popup { width: 210px; }
+            .hero-header h1 {
+                font-size: 1.1rem;
+            }
+
+            img {
+                width: 280px;
+            }
+
+            .flying-popup {
+                width: 210px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                animation: none !important;
+                overflow: visible;
+            }
+
+            body::before,
+            footer,
+            .actions,
+            .flying-popup,
+            .log-line {
+                display: none !important;
+            }
+
+            .hero-header h1 {
+                color: black !important;
+                text-shadow: none !important;
+            }
+
+            .target-box {
+                border: 1px solid black;
+                box-shadow: none;
+            }
+
+            .target-box::after {
+                color: black;
+                background: white;
+            }
+
+            img {
+                filter: none !important;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <header class="hero-header">
@@ -225,13 +304,21 @@
         &gt; OCZEKIWANIE NA INTERAKCJĘ [KLIK / SPACJA]<span class="blink">_</span>
     </div>
 
+    <div class="actions">
+        <button id="install-btn">[ DODAJ DO APLIKACJI ]</button>
+        <button id="print-btn">[ WYDRUKUJ ]</button>
+    </div>
+
     <footer>
-        <a href="https://pnutsec.tech" target="_blank" rel="noopener noreferrer">PNUTSEC.TECH</a>
-        <div class="tiny-warning">Korzystasz z funkcji na własną odpowiedzialność. Właściciel strony nie ponosi odpowiedzialności za ewentualne niedogodności wynikające z jej działania.</div>
+        <a href="https://pnutsec.tech">PNUTSEC.TECH</a>
+        <div class="tiny-warning">
+            Korzystasz z funkcji na własną odpowiedzialność.
+            Właściciel strony nie ponosi odpowiedzialności za ewentualne niedogodności wynikające z jej działania.
+        </div>
     </footer>
 
     <audio id="bg-audio" src="/assets/void.mp3" loop preload="auto"></audio>
-    <audio id="chrum-audio" src="/assets/chrum.mp3" preload="auto"></audio>
+    <audio id="chrum-audio" src="/assets/chrum.mp3" loop preload="auto"></audio>
 
     <script>
         const img = document.getElementById('img');
@@ -239,10 +326,15 @@
         const title = document.getElementById('main-title');
         const bgAudio = document.getElementById('bg-audio');
         const chrumAudio = document.getElementById('chrum-audio');
+        const installBtn = document.getElementById('install-btn');
+        const printBtn = document.getElementById('print-btn');
 
         const finalTitle = title.textContent;
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
         let iteration = 0;
+        let deferredInstallPrompt = null;
+        let isTriggered = false;
+        let audioStarted = false;
 
         const interval = setInterval(() => {
             title.textContent = finalTitle
@@ -258,18 +350,66 @@
             iteration += 1 / 2;
         }, 30);
 
-        function startVoidMusic() {
-            bgAudio.volume = 0.25;
-            bgAudio.play().catch(() => {});
-            document.removeEventListener('click', startVoidMusic);
-            document.removeEventListener('keydown', startVoidMusic);
+        function startAudio() {
+            if (audioStarted) return;
+
+            audioStarted = true;
+            bgAudio.pause();
+            chrumAudio.volume = 1;
+            chrumAudio.play().catch(() => {
+                audioStarted = false;
+            });
         }
 
-        bgAudio.volume = 0.25;
-        bgAudio.play().catch(() => {
-            document.addEventListener('click', startVoidMusic);
-            document.addEventListener('keydown', startVoidMusic);
+        document.addEventListener('click', startAudio, { once: true });
+        document.addEventListener('keydown', startAudio, { once: true });
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            installBtn.textContent = '[ ZAINSTALUJ DZIKA ]';
         });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            installBtn.textContent = '[ DZIK ZAINSTALOWANY ]';
+            log.textContent = '> DZIK ZOSTAŁ DODANY DO APLIKACJI.';
+        });
+
+        async function installApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+
+                const result = await deferredInstallPrompt.userChoice;
+
+                if (result.outcome === 'accepted') {
+                    log.textContent = '> DZIK ZOSTAŁ DODANY DO APLIKACJI.';
+                } else {
+                    log.textContent = '> INSTALACJA ANULOWANA.';
+                }
+
+                deferredInstallPrompt = null;
+                return;
+            }
+
+            alert(
+                '🐗 DZIK Z LASU — INSTALACJA\n\n' +
+                'Twoja przeglądarka nie udostępnia automatycznego okna instalacji.\n\n' +
+                'Firefox:\n' +
+                '1. Otwórz menu przeglądarki.\n' +
+                '2. Sprawdź opcje instalacji lub dodania strony do ekranu głównego.\n\n' +
+                'Na urządzeniach mobilnych opcja może być dostępna w menu Udostępnij lub Dodaj do ekranu głównego.'
+            );
+        }
+
+        function printPage() {
+            if (confirm('🐗 Czy chcesz wydrukować DZIKA Z LASU?')) {
+                window.print();
+            }
+        }
+
+        installBtn.addEventListener('click', installApp);
+        printBtn.addEventListener('click', printPage);
 
         const popupMessages = [
             "WYKRYTO DZIKA W SYSTEMIE!",
@@ -309,8 +449,8 @@
 
             const popupObj = {
                 el: el,
-                x: Math.random() * (window.innerWidth - rect.width),
-                y: Math.random() * (window.innerHeight - rect.height),
+                x: Math.random() * Math.max(0, window.innerWidth - rect.width),
+                y: Math.random() * Math.max(0, window.innerHeight - rect.height),
                 vx: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4),
                 vy: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4),
                 w: rect.width,
@@ -351,73 +491,69 @@
 
         animatePopups();
 
-        let isTriggered = false;
-        let tabsOpened = false;
-
         async function triggerDzik() {
-            if (!tabsOpened) {
-                tabsOpened = true;
-
-                for (let i = 0; i < 5; i++) {
-                    window.open(window.location.href, '_blank');
-                }
-
-                alert('🐗 DZIK UCIEKŁ Z LASU!');
-            }
-
-            bgAudio.pause();
-
-            chrumAudio.volume = 1.0;
-            chrumAudio.currentTime = 0;
-            chrumAudio.play().catch(err => console.error(err));
-
-            document.body.classList.add('panic-mode');
-
-            log.style.color = '#ff003c';
-            log.innerHTML = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH (10x)..._';
+            startAudio();
 
             if (!isTriggered) {
                 isTriggered = true;
 
+                document.body.classList.add('panic-mode');
+
+                log.style.color = '#ff003c';
+                log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH (10x)...';
+
                 for (let k = 0; k < 12; k++) {
                     setTimeout(spawnFlyingPopup, k * 180);
                 }
+
+                if (confirm('🐗 DZIK UCIEKŁ Z LASU!\n\nCzy chcesz wydrukować stronę?')) {
+                    window.print();
+                }
+
+                installApp();
             } else {
                 spawnFlyingPopup();
                 spawnFlyingPopup();
             }
 
-            const response = await fetch(img.src);
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
+            try {
+                const response = await fetch(img.src);
 
-            for (let i = 1; i <= 25; i++) {
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `dzik_${i}.jpg`;
-                a.click();
+                if (!response.ok) throw new Error('Nie udało się pobrać zdjęcia.');
 
-                await new Promise(r => setTimeout(r, 150));
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                for (let i = 1; i <= 25; i++) {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `dzik_${i}.jpg`;
+                    a.click();
+
+                    await new Promise(resolve => setTimeout(resolve, 150));
+                }
+
+                URL.revokeObjectURL(url);
+                log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
+            } catch (error) {
+                log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
             }
-
-            URL.revokeObjectURL(url);
-
-            log.innerHTML = '> PRAWDA ZOSTAŁA POBRANA NA DYSK._';
         }
-
-        chrumAudio.addEventListener('ended', () => {
-            document.body.classList.remove('panic-mode');
-            bgAudio.play().catch(() => {});
-        });
 
         img.addEventListener('click', triggerDzik);
 
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault();
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space') {
+                event.preventDefault();
                 triggerDzik();
             }
         });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
