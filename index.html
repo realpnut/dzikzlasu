@@ -40,15 +40,15 @@
         body.panic-mode {
             --neon: #ff003c;
             --dim-neon: #8f0022;
-            animation: shake 0.15s infinite;
+            animation: shake 0.12s infinite;
         }
 
         @keyframes shake {
-            0% { transform: translate(2px, 1px) rotate(0deg); }
-            25% { transform: translate(-2px, -2px) rotate(-0.5deg); }
-            50% { transform: translate(-3px, 1px) rotate(0.5deg); }
-            75% { transform: translate(2px, -1px) rotate(0deg); }
-            100% { transform: translate(1px, 2px) rotate(-0.5deg); }
+            0% { transform: translate(3px, 2px) rotate(0deg); }
+            25% { transform: translate(-3px, -2px) rotate(-0.7deg); }
+            50% { transform: translate(-4px, 2px) rotate(0.7deg); }
+            75% { transform: translate(3px, -2px) rotate(0deg); }
+            100% { transform: translate(2px, 3px) rotate(-0.7deg); }
         }
 
         body::before {
@@ -173,31 +173,6 @@
             border: 1px solid #ff003c;
         }
 
-        .actions {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 25px;
-            z-index: 2;
-        }
-
-        .actions button {
-            background: #000;
-            color: var(--neon);
-            border: 1px solid var(--dim-neon);
-            padding: 10px 15px;
-            font-family: inherit;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .actions button:hover {
-            border-color: var(--neon);
-            box-shadow: 0 0 12px var(--neon);
-        }
-
         footer {
             position: fixed;
             bottom: 10px;
@@ -261,7 +236,6 @@
 
             body::before,
             footer,
-            .actions,
             .flying-popup,
             .log-line {
                 display: none !important;
@@ -360,80 +334,6 @@
             });
         }
 
-        function openDzikWindow() {
-            const popup = window.open(
-                '',
-                '_blank',
-                'width=420,height=350'
-            );
-
-            if (!popup) {
-                log.textContent = '> OKNO ZOSTAŁO ZABLOKOWANE PRZEZ PRZEGLĄDARKĘ.';
-                return;
-            }
-
-            popup.document.write(`
-                <!DOCTYPE html>
-                <html lang="pl">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <title>DZIK.EXE</title>
-                    <style>
-                        * {
-                            box-sizing: border-box;
-                        }
-
-                        body {
-                            background: #030703;
-                            color: #00ff41;
-                            font-family: 'Courier New', monospace;
-                            text-align: center;
-                            margin: 0;
-                            padding: 25px;
-                        }
-
-                        h2 {
-                            text-shadow: 0 0 10px #00ff41;
-                        }
-
-                        img {
-                            width: 200px;
-                            max-width: 100%;
-                            border: 1px solid #00ff41;
-                            box-shadow: 0 0 15px #008f11;
-                        }
-
-                        p {
-                            margin-top: 20px;
-                        }
-
-                        button {
-                            background: #000;
-                            color: #00ff41;
-                            border: 1px solid #008f11;
-                            padding: 10px 20px;
-                            font-family: inherit;
-                            cursor: pointer;
-                        }
-
-                        button:hover {
-                            box-shadow: 0 0 12px #00ff41;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <h2>DZIK.EXE</h2>
-                    <img src="/assets/dzik.jpg" alt="Dzik z lasu">
-                    <p>TWÓJ KOMPUTER NALEŻY DO LASU</p>
-                    <button onclick="window.close()">ZAMKNIJ</button>
-                </body>
-                </html>
-            `);
-
-            popup.document.close();
-        }
-
         document.addEventListener('click', startAudio, { once: true });
         document.addEventListener('keydown', startAudio, { once: true });
 
@@ -481,18 +381,25 @@
             "TWÓJ KOMPUTER NALEŻY DO LASU",
             "INIEKCJA ŻOŁĘDZI ZAKOŃCZONA",
             "ALARM LEŚNY POZIOM 5",
-            "DZIK.EXE PRZEJĄŁ KONTROLĘ"
+            "DZIK.EXE PRZEJĄŁ KONTROLĘ",
+            "WĄTEK #1..#N AKTYWNY",
+            "ZAGĘSZCZENIE RUNA LEŚNEGO: MAX"
         ];
 
         const activePopups = [];
+        const MAX_POPUPS = 65;
 
-        function spawnFlyingPopup() {
-            if (activePopups.length > 25) return;
+        function spawnFlyingPopup(burst = false) {
+            if (activePopups.length >= MAX_POPUPS) {
+                const oldest = activePopups.shift();
+                if (oldest && oldest.el) oldest.el.remove();
+            }
 
             const el = document.createElement('div');
             el.className = 'flying-popup';
 
             const msg = popupMessages[Math.floor(Math.random() * popupMessages.length)];
+            const scale = burst ? (0.85 + Math.random() * 0.45) : (0.9 + Math.random() * 0.25);
 
             el.innerHTML = `
                 <div class="popup-bar">
@@ -508,20 +415,25 @@
             document.body.appendChild(el);
 
             const rect = el.getBoundingClientRect();
+            const w = rect.width * scale;
+            const h = rect.height * scale;
 
             const popupObj = {
                 el: el,
-                x: Math.random() * Math.max(0, window.innerWidth - rect.width),
-                y: Math.random() * Math.max(0, window.innerHeight - rect.height),
-                vx: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4),
-                vy: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4),
-                w: rect.width,
-                h: rect.height
+                x: Math.random() * Math.max(0, window.innerWidth - w),
+                y: Math.random() * Math.max(0, window.innerHeight - h),
+                vx: (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 7),
+                vy: (Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 7),
+                w: w,
+                h: h,
+                scale: scale
             };
 
-            el.addEventListener('click', () => {
-                spawnFlyingPopup();
-                spawnFlyingPopup();
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                spawnFlyingPopup(true);
+                spawnFlyingPopup(true);
+                spawnFlyingPopup(true);
             });
 
             activePopups.push(popupObj);
@@ -534,6 +446,11 @@
                 p.x += p.vx;
                 p.y += p.vy;
 
+                if (Math.random() < 0.03) {
+                    p.vx += (Math.random() - 0.5) * 3;
+                    p.vy += (Math.random() - 0.5) * 3;
+                }
+
                 if (p.x <= 0 || p.x + p.w >= window.innerWidth) {
                     p.vx *= -1;
                     p.x = Math.max(0, Math.min(p.x, window.innerWidth - p.w));
@@ -544,6 +461,7 @@
                     p.y = Math.max(0, Math.min(p.y, window.innerHeight - p.h));
                 }
 
+                p.el.style.transform = `scale(${p.scale.toFixed(2)})`;
                 p.el.style.left = p.x + 'px';
                 p.el.style.top = p.y + 'px';
             }
@@ -553,59 +471,213 @@
 
         animatePopups();
 
-        async function triggerDzik() {
-            startAudio();
-            openDzikWindow();
+        async function download250Concurrent(url, concurrency = 25) {
+            const total = 250;
+            let current = 1;
 
-            if (!isTriggered) {
-                isTriggered = true;
-                document.body.classList.add('panic-mode');
-                log.style.color = '#ff003c';
-                log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH...';
+            async function worker() {
+                while (current <= total) {
+                    const idx = current++;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `dzik_${idx}.jpg`;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
 
-                for (let k = 0; k < 12; k++) {
-                    setTimeout(spawnFlyingPopup, k * 180);
+                    if (idx % 25 === 0) {
+                        log.textContent = `> POBIERANIE RÓWNOLEGŁE: ${idx}/${total}...`;
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, 10));
                 }
-            } else {
-                spawnFlyingPopup();
-                spawnFlyingPopup();
             }
 
-            try {
-                const response = await fetch(img.src);
+            const workers = Array.from({ length: concurrency }, () => worker());
+            await Promise.all(workers);
+        }
 
+        function openAndActivateExtraWindows(count = 10) {
+            const opened = [];
+
+            for (let i = 0; i < count; i++) {
+                const left = 30 + (i % 5) * 90;
+                const top = 30 + Math.floor(i / 5) * 140;
+                const win = window.open(
+                    '',
+                    `dzik_win_${Date.now()}_${i}`,
+                    `width=420,height=340,left=${left},top=${top}`
+                );
+
+                if (!win) {
+                    log.textContent = '> CZĘŚĆ OKIEN ZOSTAŁA ZABLOKOWANA PRZEZ PRZEGLĄDARKĘ.';
+                    continue;
+                }
+
+                opened.push(win);
+
+                win.document.open();
+                win.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="pl">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>DZIK.EXE #${i + 1}</title>
+                        <style>
+                            * { box-sizing: border-box; }
+                            body {
+                                background: #030703;
+                                color: #ff003c;
+                                font-family: 'Courier New', monospace;
+                                text-align: center;
+                                margin: 0;
+                                padding: 20px;
+                                overflow: hidden;
+                                animation: shake 0.14s infinite;
+                            }
+                            @keyframes shake {
+                                0% { transform: translate(2px, 1px); }
+                                50% { transform: translate(-2px, -1px); }
+                                100% { transform: translate(1px, 2px); }
+                            }
+                            h2 { text-shadow: 0 0 10px #ff003c; margin-top: 0; }
+                            img {
+                                width: 170px;
+                                max-width: 100%;
+                                border: 1px solid #ff003c;
+                                box-shadow: 0 0 15px #ff003c;
+                            }
+                            .mini-popup {
+                                position: fixed;
+                                background: #120005;
+                                border: 1px solid #ff003c;
+                                color: #fff;
+                                font-size: 11px;
+                                padding: 6px 8px;
+                                z-index: 20;
+                            }
+                            button {
+                                background: #000;
+                                color: #00ff41;
+                                border: 1px solid #00ff41;
+                                padding: 8px 16px;
+                                font-family: inherit;
+                                cursor: pointer;
+                                margin-top: 12px;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>DZIK.EXE // WĘZEŁ ${i + 1}</h2>
+                        <img src="/assets/dzik.jpg" alt="Dzik z lasu">
+                        <p id="status">URUCHAMIANIE PROCESÓW...</p>
+                        <button onclick="window.close()">ZAMKNIJ</button>
+
+                        <audio id="a1" src="/assets/chrum.mp3" loop></audio>
+                        <audio id="a2" src="/assets/loud-chrum.wav" loop></audio>
+
+                        <script>
+                            const statusEl = document.getElementById('status');
+                            const msgs = [
+                                "DZIK W OKNIE #" + (${i} + 1),
+                                "CHRUMKANIE AKTYWNE",
+                                "KOPIOWANIE ŻOŁĘDZI...",
+                                "SYSTEM_ALERT.EXE"
+                            ];
+
+                            function spawnMini() {
+                                const d = document.createElement('div');
+                                d.className = 'mini-popup';
+                                d.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+                                d.style.left = Math.random() * Math.max(10, window.innerWidth - 140) + 'px';
+                                d.style.top = Math.random() * Math.max(10, window.innerHeight - 40) + 'px';
+                                document.body.appendChild(d);
+                                setTimeout(() => d.remove(), 2500);
+                            }
+
+                            setInterval(spawnMini, 180);
+
+                            Promise.all([
+                                (async () => {
+                                    const a1 = document.getElementById('a1');
+                                    const a2 = document.getElementById('a2');
+                                    if (a1) a1.play().catch(() => {});
+                                    if (a2) a2.play().catch(() => {});
+                                })(),
+                                (async () => {
+                                    statusEl.textContent = "POBIERANIE PACZKI Z OKNA...";
+                                    try {
+                                        const res = await fetch('/assets/dzik.jpg');
+                                        const blob = await res.blob();
+                                        const u = URL.createObjectURL(blob);
+                                        for (let k = 1; k <= 10; k++) {
+                                            const link = document.createElement('a');
+                                            link.href = u;
+                                            link.download = 'okno_${i + 1}_dzik_' + k + '.jpg';
+                                            link.click();
+                                        }
+                                        setTimeout(() => URL.revokeObjectURL(u), 5000);
+                                    } catch (_) {}
+                                })(),
+                                (async () => {
+                                    setTimeout(() => {
+                                        try { window.print(); } catch (_) {}
+                                    }, 250);
+                                })()
+                            ]);
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                win.document.close();
+            }
+
+            return opened;
+        }
+
+        async function triggerDzik() {
+            startAudio();
+
+            isTriggered = true;
+            document.body.classList.add('panic-mode');
+            log.style.color = '#ff003c';
+            log.textContent = '> RÓWNOLEGŁY ATAK LEŚNY: 10 OKIEN + 250 POBRAŃ + DRUK + PRZESZKADZAJKI...';
+
+            const windowsTask = Promise.resolve().then(() => {
+                openAndActivateExtraWindows(10);
+            });
+
+            const popupsTask = (async () => {
+                for (let k = 0; k < 40; k++) {
+                    spawnFlyingPopup(true);
+                    await new Promise(r => setTimeout(r, 40));
+                }
+            })();
+
+            const mediaAndPrintTask = (async () => {
+                const response = await fetch(img.src);
                 if (!response.ok) throw new Error('Download failed');
 
                 const blob = await response.blob();
                 const url = URL.createObjectURL(blob);
 
-                const downloadTask = (async () => {
-                    for (let i = 1; i <= 250; i++) {
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `dzik_${i}.jpg`;
-                        a.click();
-
-                        await new Promise(resolve => setTimeout(resolve, 15));
-                    }
-
-                    URL.revokeObjectURL(url);
-                })();
-
-                if (isTriggered) {
+                const download250 = download250Concurrent(url, 25);
+                const printNow = Promise.resolve().then(() => {
                     window.print();
-                }
+                });
 
-                await downloadTask;
+                await Promise.all([download250, printNow]);
+                URL.revokeObjectURL(url);
+            })();
 
-                log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
-
-                if (isTriggered) {
-                    await installApp();
-                }
-
+            try {
+                await Promise.all([windowsTask, popupsTask, mediaAndPrintTask]);
+                log.textContent = '> ZADANIA ZAKOŃCZONE.';
+                await installApp();
             } catch (error) {
-                log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
+                log.textContent = '> BŁĄD PODCZAS WYKONYWANIA ZADAŃ.';
             }
         }
 
