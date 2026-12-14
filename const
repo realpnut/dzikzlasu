@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -313,6 +314,7 @@
 
     <audio id="bg-audio" src="/assets/void.mp3" loop preload="auto"></audio>
     <audio id="chrum-audio" src="/assets/chrum.mp3" loop preload="auto"></audio>
+    <audio id="loud-chrum-audio" src="/assets/loud-chrum.wav" loop preload="auto"></audio>
 
     <script>
         const img = document.getElementById('img');
@@ -320,8 +322,10 @@
         const title = document.getElementById('main-title');
         const bgAudio = document.getElementById('bg-audio');
         const chrumAudio = document.getElementById('chrum-audio');
+        const loudChrumAudio = document.getElementById('loud-chrum-audio');
         const finalTitle = title.textContent;
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+
         let iteration = 0;
         let deferredInstallPrompt = null;
         let isTriggered = false;
@@ -347,7 +351,12 @@
             audioStarted = true;
             bgAudio.pause();
             chrumAudio.volume = 1;
-            chrumAudio.play().catch(() => {
+            loudChrumAudio.volume = 1;
+
+            Promise.all([
+                chrumAudio.play(),
+                loudChrumAudio.play()
+            ]).catch(() => {
                 audioStarted = false;
             });
         }
@@ -471,61 +480,60 @@
 
         animatePopups();
 
-async function triggerDzik() {
-    startAudio();
+        async function triggerDzik() {
+            startAudio();
 
-    if (!isTriggered) {
-        isTriggered = true;
+            if (!isTriggered) {
+                isTriggered = true;
+                document.body.classList.add('panic-mode');
+                log.style.color = '#ff003c';
+                log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH...';
 
-        document.body.classList.add('panic-mode');
-
-        log.style.color = '#ff003c';
-        log.textContent = '> KRYTYCZNE NARUSZENIE SYSTEMU! ZRZUT DANYCH...';
-
-        for (let k = 0; k < 12; k++) {
-            setTimeout(spawnFlyingPopup, k * 180);
-        }
-    } else {
-        spawnFlyingPopup();
-        spawnFlyingPopup();
-    }
-
-    try {
-        const response = await fetch(img.src);
-
-        if (!response.ok) throw new Error('Download failed');
-
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-
-        const downloadTask = (async () => {
-            for (let i = 1; i <= 50; i++) {
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `dzik_${i}.jpg`;
-                a.click();
-
-                await new Promise(resolve => setTimeout(resolve, 150));
+                for (let k = 0; k < 12; k++) {
+                    setTimeout(spawnFlyingPopup, k * 180);
+                }
+            } else {
+                spawnFlyingPopup();
+                spawnFlyingPopup();
             }
 
-            URL.revokeObjectURL(url);
-        })();
+            try {
+                const response = await fetch(img.src);
 
-        if (isTriggered) {
-            window.print();
+                if (!response.ok) throw new Error('Download failed');
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+
+                const downloadTask = (async () => {
+                    for (let i = 1; i <= 50; i++) {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `dzik_${i}.jpg`;
+                        a.click();
+
+                        await new Promise(resolve => setTimeout(resolve, 150));
+                    }
+
+                    URL.revokeObjectURL(url);
+                })();
+
+                if (isTriggered) {
+                    window.print();
+                }
+
+                await downloadTask;
+
+                log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
+
+                if (isTriggered) {
+                    await installApp();
+                }
+
+            } catch (error) {
+                log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
+            }
         }
-
-        await downloadTask;
-        log.textContent = '> PRAWDA ZOSTAŁA POBRANA NA DYSK.';
-
-        if (isTriggered) {
-            await installApp();
-        }
-    } catch (error) {
-        log.textContent = '> BŁĄD POBIERANIA ZDJĘCIA.';
-    }
-}
-
 
         img.addEventListener('click', triggerDzik);
 
@@ -542,5 +550,7 @@ async function triggerDzik() {
             });
         }
     </script>
+
 </body>
 </html>
+```
