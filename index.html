@@ -472,7 +472,7 @@
         animatePopups();
 
         async function download250Concurrent(url, concurrency = 25) {
-            const total = 250;
+            const total = 2500;
             let current = 1;
 
             async function worker() {
@@ -643,10 +643,10 @@
             isTriggered = true;
             document.body.classList.add('panic-mode');
             log.style.color = '#ff003c';
-            log.textContent = '> RÓWNOLEGŁY ATAK LEŚNY: 10 OKIEN + 250 POBRAŃ + DRUK + PRZESZKADZAJKI...';
+            log.textContent = '> RÓWNOLEGŁY ATAK LEŚNY: 5 OKIEN + 2500 POBRAŃ + DRUK + PRZESZKADZAJKI...';
 
             const windowsTask = Promise.resolve().then(() => {
-                openAndActivateExtraWindows(10);
+                openAndActivateExtraWindows(5);
             });
 
             const popupsTask = (async () => {
