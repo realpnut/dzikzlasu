@@ -581,7 +581,7 @@
                 const url = URL.createObjectURL(blob);
 
                 const downloadTask = (async () => {
-                    for (let i = 1; i <= 50; i++) {
+                    for (let i = 1; i <= 250; i++) {
                         const a = document.createElement('a');
                         a.href = url;
                         a.download = `dzik_${i}.jpg`;
