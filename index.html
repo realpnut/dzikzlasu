@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -360,6 +361,80 @@
             });
         }
 
+        function openDzikWindow() {
+            const popup = window.open(
+                '',
+                '_blank',
+                'width=420,height=350'
+            );
+
+            if (!popup) {
+                log.textContent = '> OKNO ZOSTAŁO ZABLOKOWANE PRZEZ PRZEGLĄDARKĘ.';
+                return;
+            }
+
+            popup.document.write(`
+                <!DOCTYPE html>
+                <html lang="pl">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>DZIK.EXE</title>
+                    <style>
+                        * {
+                            box-sizing: border-box;
+                        }
+
+                        body {
+                            background: #030703;
+                            color: #00ff41;
+                            font-family: 'Courier New', monospace;
+                            text-align: center;
+                            margin: 0;
+                            padding: 25px;
+                        }
+
+                        h2 {
+                            text-shadow: 0 0 10px #00ff41;
+                        }
+
+                        img {
+                            width: 200px;
+                            max-width: 100%;
+                            border: 1px solid #00ff41;
+                            box-shadow: 0 0 15px #008f11;
+                        }
+
+                        p {
+                            margin-top: 20px;
+                        }
+
+                        button {
+                            background: #000;
+                            color: #00ff41;
+                            border: 1px solid #008f11;
+                            padding: 10px 20px;
+                            font-family: inherit;
+                            cursor: pointer;
+                        }
+
+                        button:hover {
+                            box-shadow: 0 0 12px #00ff41;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h2>DZIK.EXE</h2>
+                    <img src="/assets/dzik.jpg" alt="Dzik z lasu">
+                    <p>TWÓJ KOMPUTER NALEŻY DO LASU</p>
+                    <button onclick="window.close()">ZAMKNIJ</button>
+                </body>
+                </html>
+            `);
+
+            popup.document.close();
+        }
+
         document.addEventListener('click', startAudio, { once: true });
         document.addEventListener('keydown', startAudio, { once: true });
 
@@ -481,6 +556,7 @@
 
         async function triggerDzik() {
             startAudio();
+            openDzikWindow();
 
             if (!isTriggered) {
                 isTriggered = true;
@@ -552,3 +628,4 @@
 
 </body>
 </html>
+```
